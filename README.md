@@ -42,6 +42,8 @@ npm ci → npm test → npm run build → deploy-pages
 Settings → Pages → Build and deployment → Source → GitHub Actions
 ```
 
+如果 `Configure Pages` 步骤出现 `Get Pages site failed` 或 `Not Found`，说明上面的 Source 尚未启用。完成一次设置后，重新运行失败的工作流即可。不要给 `configure-pages` 直接设置 `enablement: true`，该选项需要额外的高权限 PAT，默认 `GITHUB_TOKEN` 无法用于首次启用。
+
 Vite 使用相对资源路径，既支持项目 Pages 地址，也支持自定义域名。
 
 ## 文件格式
