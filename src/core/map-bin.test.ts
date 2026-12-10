@@ -65,15 +65,49 @@ describe('map BIN codec', () => {
     ).toThrow(/Alpha=128/);
   });
 
-  it('rejects more than ten visible colors', () => {
-    const colors = Array.from({ length: 11 }, (_, value) => [
-      value,
+  it('supports up to fifteen visible colors plus opaque black background', () => {
+    const visibleColors = Array.from({ length: 15 }, (_, value) => [
+      value + 1,
       value + 20,
       value + 40,
       255,
     ]);
-    expect(() => buildMapBin(11, 1, rgbaFromColors(colors))).toThrow(
-      /超过 10 种/,
+    const palette16 = [[0, 0, 0, 255], ...visibleColors];
+
+    // Packed 4-bit round trip (16 distinct pixels -> 8 bytes packed vs 16 bytes RLE)
+    const packedBuilt = buildMapBin(16, 1, rgbaFromColors(palette16));
+    const packedParsed = parseMapBin(packedBuilt.bin);
+    expect(packedBuilt.encoding).toBe(MapEncoding.Packed4Bit);
+    expect(packedBuilt.visibleColorCount).toBe(15);
+    expect(packedBuilt.hasBlackBackground).toBe(true);
+    expect(packedBuilt.palette.length).toBe(16 * 4);
+    expect([...packedParsed.indices]).toEqual(
+      Array.from({ length: 16 }, (_, index) => index),
+    );
+
+    // RLE Varint round trip (each of 16 colors repeated 4 times -> 16 bytes RLE vs 32 bytes packed)
+    const repeatedColors = palette16.flatMap((color) => [
+      color,
+      color,
+      color,
+      color,
+    ]);
+    const rleBuilt = buildMapBin(16, 4, rgbaFromColors(repeatedColors));
+    const rleParsed = parseMapBin(rleBuilt.bin);
+    expect(rleBuilt.encoding).toBe(MapEncoding.RleVarint);
+    expect(rleBuilt.visibleColorCount).toBe(15);
+    expect(rleParsed.indices).toEqual(rleBuilt.indices);
+  });
+
+  it('rejects more than fifteen visible colors', () => {
+    const colors = Array.from({ length: 16 }, (_, value) => [
+      value + 1,
+      value + 20,
+      value + 40,
+      255,
+    ]);
+    expect(() => buildMapBin(16, 1, rgbaFromColors(colors))).toThrow(
+      /超过 15 种/,
     );
   });
 

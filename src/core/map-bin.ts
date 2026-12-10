@@ -2,7 +2,7 @@ export const MAP_BIN_MAGIC = 'TTMP';
 export const MAP_BIN_VERSION = 1;
 export const MAP_BIN_HEADER_SIZE = 32;
 export const MAX_MAP_SIZE = 1024;
-export const MAX_VISIBLE_COLORS = 10;
+export const MAX_VISIBLE_COLORS = 15;
 
 export enum MapEncoding {
   Packed4Bit = 0,
