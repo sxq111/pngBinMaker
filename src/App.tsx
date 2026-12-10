@@ -215,7 +215,7 @@ function App() {
             <span className="section-index">01</span>
             <div>
               <h2>地图源文件</h2>
-              <p>最大 1024 × 1024，纯黑为背景，最多 10 种游戏颜色</p>
+              <p>最大 1024 × 1024，纯黑为背景，最多 15 种游戏颜色</p>
             </div>
           </div>
 
